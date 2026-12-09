@@ -635,6 +635,7 @@ class MainService : Service() {
         captureRestartInVoiceCall = false
         FFI.setFrameRawEnable("video",false)
         _isStart = false
+        InputService.ctx?.hideRemoteMouseCursor()
         MainActivity.rdClipboardManager?.setCaptureStarted(_isStart)
         // release video
         if (reuseVirtualDisplay) {

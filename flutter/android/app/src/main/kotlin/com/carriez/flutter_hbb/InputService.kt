@@ -92,6 +92,11 @@ class InputService : AccessibilityService() {
     }
 
     private val logTag = "input service"
+    private val remoteMouseCursor = RemoteMouseCursor(this)
+
+    fun hideRemoteMouseCursor() {
+        remoteMouseCursor.hide()
+    }
     private var leftIsDown = false
     private var touchPath = Path()
     private var stroke: GestureDescription.StrokeDescription? = null
@@ -130,6 +135,7 @@ class InputService : AccessibilityService() {
             val oldY = mouseY
             mouseX = x * SCREEN_INFO.scale
             mouseY = y * SCREEN_INFO.scale
+            remoteMouseCursor.moveTo(mouseX, mouseY)
             if (isWaitingLongPress) {
                 val delta = abs(oldX - mouseX) + abs(oldY - mouseY)
                 Log.d(logTag,"delta:$delta")
@@ -137,6 +143,8 @@ class InputService : AccessibilityService() {
                     isWaitingLongPress = false
                 }
             }
+        } else if ((mask and 7) in 1..MOUSE_TYPE_WHEEL) {
+            remoteMouseCursor.refresh()
         }
 
         // left button down, was up
@@ -283,6 +291,7 @@ class InputService : AccessibilityService() {
                 continueGesture(mouseX, mouseY)
             }
             TOUCH_PAN_START -> {
+                hideRemoteMouseCursor()
                 mouseX = max(0, _x) * SCREEN_INFO.scale
                 mouseY = max(0, _y) * SCREEN_INFO.scale
                 startGesture(mouseX, mouseY)
@@ -796,6 +805,7 @@ class InputService : AccessibilityService() {
 
     override fun onDestroy() {
         ctx = null
+        hideRemoteMouseCursor()
         // Keep this fallback even though onUnbind usually notifies first.
         notifyInputState()
         super.onDestroy()
@@ -803,9 +813,12 @@ class InputService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         ctx = null
+        hideRemoteMouseCursor()
         notifyInputState()
         return super.onUnbind(intent)
     }
 
-    override fun onInterrupt() {}
+    override fun onInterrupt() {
+        hideRemoteMouseCursor()
+    }
 }
